@@ -23,6 +23,11 @@
     "svelte": "^5.57.3"
   },
   "devDependencies": {
-    "playwright": "~1.64.0"
+    "@astrojs/check": "^0.9.12",
+    "playwright": "~1.64.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@astrojs/language-server": "~2.16.16"
   }
 }

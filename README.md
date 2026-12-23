@@ -12,6 +12,7 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # -> dist/
 npm run preview
+npm run check    # types; the tool pages still have about 190 known errors
 ```
 
 ## Layout
