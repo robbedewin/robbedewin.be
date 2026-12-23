@@ -77,48 +77,51 @@ const last = data.years[data.years.length - 1];
 <script>
   import data from '../../data/damodaran-real.json';
 
-  const $ = (id) => document.getElementById(id);
-  const form = $('hist-form');
+  const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
+  const form = $<HTMLFormElement>('hist-form');
   const SVG = 'http://www.w3.org/2000/svg';
   const NAMES = { stocks: 'stocks', bonds: 'bonds', bills: 'cash' };
+  type Key = keyof typeof NAMES;
+  type Line = { key: Key; xs: number[]; ys: (number | null)[] };
+  type Options = { log: boolean; fmt: (v: number) => string };
   const years = data.years;
-  const pct = (x, d = 1) => `${x >= 0 ? '' : '−'}${Math.abs(x * 100).toFixed(d)}%`;
+  const pct = (x: number, d = 1) => `${x >= 0 ? '' : '−'}${Math.abs(x * 100).toFixed(d)}%`;
   const num = new Intl.NumberFormat('nl-BE', { maximumFractionDigits: 2 });
 
   // Value of 1 invested at the start of the first year, after each year.
-  function growth(r) {
+  function growth(r: number[]) {
     const out = [1];
     for (const x of r) out.push(out[out.length - 1] * (1 + x));
     return out; // length years + 1; index 0 = start of first year
   }
-  function rolling(r, w) {
+  function rolling(r: number[], w: number) {
     const g = growth(r);
     return r.map((_, i) => (i + 1 >= w ? (g[i + 1] / g[i + 1 - w]) ** (1 / w) - 1 : null));
   }
-  function drawdown(r) {
+  function drawdown(r: number[]) {
     const g = growth(r);
     let peak = g[0];
     return g.map((v) => { peak = Math.max(peak, v); return v / peak - 1; });
   }
 
-  function el(name, attrs, parent) {
+  function el(name: string, attrs: Record<string, string | number>, parent: Element) {
     const node = document.createElementNS(SVG, name);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v as string);
     parent.appendChild(node);
     return node;
   }
 
-  function niceTicks(lo, hi, n = 5) {
+  function niceTicks(lo: number, hi: number, n = 5) {
     const rough = (hi - lo) / n;
     const mag = 10 ** Math.floor(Math.log10(rough));
-    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= rough);
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= rough)!;
     const ticks = [];
     for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(10));
     return ticks;
   }
 
   // series: [{key, xs (years), ys}]; opts: {log, fmt}
-  function draw(series, opts) {
+  function draw(series: Line[], opts: Options) {
     const svg = $('chart');
     svg.replaceChildren();
     const W = Math.max(Math.round(svg.getBoundingClientRect().width) || 640, 300);
@@ -128,12 +131,12 @@ const last = data.years[data.years.length - 1];
     if (!series.length) return;
 
     const all = series.flatMap((s) => s.ys.filter((v) => v != null));
-    const tf = opts.log ? Math.log10 : (v) => v;
+    const tf = opts.log ? Math.log10 : (v: number) => v;
     let lo = Math.min(...all.map(tf)), hi = Math.max(...all.map(tf));
     if (!opts.log) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     const x0 = series[0].xs[0], x1 = series[0].xs[series[0].xs.length - 1];
-    const x = (yr) => L + ((yr - x0) / (x1 - x0)) * (W - L - R);
-    const y = (v) => T + (1 - (tf(v) - lo) / (hi - lo || 1)) * (H - T - B);
+    const x = (yr: number) => L + ((yr - x0) / (x1 - x0)) * (W - L - R);
+    const y = (v: number) => T + (1 - (tf(v) - lo) / (hi - lo || 1)) * (H - T - B);
 
     const ticks = opts.log
       ? niceTicks(Math.floor(lo), Math.ceil(hi), 6).filter((t) => Number.isInteger(t)).map((t) => 10 ** t)
@@ -164,19 +167,19 @@ const last = data.years[data.years.length - 1];
   function run() {
     const fd = new FormData(form);
     const view = fd.get('view');
-    const keys = fd.getAll('series');
+    const keys = fd.getAll('series') as Key[];
     const w = Number(fd.get('window'));
     $('window-field').hidden = view !== 'rolling';
     $('window-out').textContent = `${w} year${w === 1 ? '' : 's'}`;
 
     const startYears = [years[0] - 1, ...years]; // growth/drawdown points sit at year ends
-    let series, opts, caption, summary = [];
+    let series: Line[], opts: Options, caption: string, summary: string | string[] = [];
     if (view === 'growth') {
       series = keys.map((k) => ({ key: k, xs: startYears, ys: growth(data[k]) }));
       opts = { log: true, fmt: (v) => `€${num.format(v)}` };
       caption = `Value of €1 invested at the start of ${years[0]}, in today's money (log scale).`;
-      const money = (v) => `€${v >= 100 ? Math.round(v).toLocaleString('nl-BE') : v.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      for (const s of series) summary.push(`${money(s.ys[s.ys.length - 1])} in ${NAMES[s.key]}`);
+      const money = (v: number) => `€${v >= 100 ? Math.round(v).toLocaleString('nl-BE') : v.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      for (const s of series) summary.push(`${money(s.ys[s.ys.length - 1]!)} in ${NAMES[s.key]}`);
       const list = summary.length > 1 ? `${summary.slice(0, -1).join(', ')} and ${summary[summary.length - 1]}` : summary[0];
       summary = summary.length ? `By the end of ${years[years.length - 1]}, €1 had grown to ${list}, after inflation.` : '';
     } else if (view === 'rolling') {
@@ -184,7 +187,7 @@ const last = data.years[data.years.length - 1];
       opts = { log: false, fmt: (v) => pct(v, 0) };
       caption = `Average yearly real return over the ${w} years ending in each year.`;
       for (const s of series) {
-        const vals = s.ys.map((v, i) => [v, years[i]]).filter(([v]) => v != null);
+        const vals = (s.ys.map((v, i) => [v, years[i]]) as [number, number][]).filter(([v]) => v != null);
         if (!vals.length) continue;
         const best = vals.reduce((a, b) => (b[0] > a[0] ? b : a));
         const worst = vals.reduce((a, b) => (b[0] < a[0] ? b : a));
@@ -197,9 +200,9 @@ const last = data.years[data.years.length - 1];
       caption = 'How far the inflation-adjusted value sat below its previous peak.';
       for (const s of series) {
         let min = 0, at = 0;
-        s.ys.forEach((v, i) => { if (v < min) { min = v; at = i; } });
+        s.ys.forEach((v, i) => { if (v! < min) { min = v!; at = i; } });
         const peak = s.ys.slice(0, at + 1).lastIndexOf(0);
-        const back = s.ys.findIndex((v, i) => i > at && v >= -1e-9);
+        const back = s.ys.findIndex((v, i) => i > at && v! >= -1e-9);
         const rec = back > 0
           ? `and took ${back - peak} years from its ${startYears[peak]} peak to recover`
           : 'and is not yet back at its old peak';

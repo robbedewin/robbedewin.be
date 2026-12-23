@@ -164,15 +164,19 @@ import Base from '../../layouts/Base.astro';
   import 'leaflet/dist/leaflet.css';
   import { compass, forecastUrl, hourly, summarise, windows } from '../../lib/tailwind.js';
 
-  const $ = (id) => document.getElementById(id);
+  const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
   const SVG = 'http://www.w3.org/2000/svg';
   const HOUR = 3_600_000;
   const DAY_START = 7;
   const DAY_END = 21;
 
-  let pts = [];
-  let forecast = null;
-  let rows = [];
+  type Point = [number, number];
+  type Row = { t: number; tail: number; cross: number; speed: number; from: number; gust: number };
+  type Forecast = { timezone: string; hourly: Record<string, (number | null)[]> };
+
+  let pts: Point[] = [];
+  let forecast: Forecast | null = null;
+  let rows: Row[] = [];
   let active = -1;
 
   // ---------------------------------------------------------------- map
@@ -183,7 +187,7 @@ import Base from '../../layouts/Base.astro';
   }).addTo(map);
   const draft = L.layerGroup().addTo(map);
 
-  function arrow(at, b) {
+  function arrow(at: Point, b: number) {
     return L.marker(at, {
       interactive: false,
       icon: L.divIcon({
@@ -200,7 +204,7 @@ import Base from '../../layouts/Base.astro';
     pts.forEach((p, i) =>
       L.circleMarker(p, { radius: 5, color: i === 0 ? '#6fc4a0' : '#3987e5', fillOpacity: 1 }).addTo(draft),
     );
-    $('undo').disabled = $('clear').disabled = !pts.length;
+    $<HTMLButtonElement>('undo').disabled = $<HTMLButtonElement>('clear').disabled = !pts.length;
     if (pts.length < 2) {
       $('road').textContent = pts.length
         ? 'One more click to set the direction.'
@@ -227,12 +231,12 @@ import Base from '../../layouts/Base.astro';
     const r = pts.map((p) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join(';');
     history.replaceState(null, '', r ? `#r=${r}` : location.pathname);
   }
-  function readHash() {
+  function readHash(): Point[] {
     const m = location.hash.match(/^#r=([-\d.,;]+)$/);
     if (!m) return [];
     return m[1]
       .split(';')
-      .map((p) => p.split(',').map(Number))
+      .map((p) => p.split(',').map(Number) as Point)
       .filter((p) => p.length === 2 && p.every(Number.isFinite) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180)
       .slice(0, 200);
   }
@@ -251,7 +255,7 @@ import Base from '../../layouts/Base.astro';
   $('clear').onclick = () => { pts = []; changed(); };
 
   $('find').addEventListener('keydown', async (e) => {
-    const q = e.target.value.trim();
+    const q = (e.target as HTMLInputElement).value.trim();
     if (e.key !== 'Enter' || !q) return;
     e.preventDefault();
     try {
@@ -269,7 +273,7 @@ import Base from '../../layouts/Base.astro';
   });
 
   // ---------------------------------------------------------------- forecast
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout> | number = 0;
   let asked = 0;
   function schedule() {
     clearTimeout(timer);
@@ -305,17 +309,17 @@ import Base from '../../layouts/Base.astro';
       forecast = null;
       rows = [];
       render();
-      $('summary').textContent = `No forecast right now (${err.message}). Try again in a moment.`;
+      $('summary').textContent = `No forecast right now (${(err as Error).message}). Try again in a moment.`;
     }
   }
 
   // ---------------------------------------------------------------- output
-  const min = () => +$('min').value;
-  const fmt = (t, opts) => new Intl.DateTimeFormat('en-GB', { timeZone: forecast.timezone, ...opts }).format(t);
-  const clock = (t) => fmt(t, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-  const day = (t) => fmt(t, { weekday: 'short', day: 'numeric', month: 'short' });
-  const localHour = (t) => Number(fmt(t, { hour: 'numeric', hourCycle: 'h23' }));
-  const kmh = (v) => `${Math.round(v)} km/h`;
+  const min = () => +$<HTMLInputElement>('min').value;
+  const fmt = (t: number, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: forecast!.timezone, ...opts }).format(t);
+  const clock = (t: number) => fmt(t, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const day = (t: number) => fmt(t, { weekday: 'short', day: 'numeric', month: 'short' });
+  const localHour = (t: number) => Number(fmt(t, { hour: 'numeric', hourCycle: 'h23' }));
+  const kmh = (v: number) => `${Math.round(v)} km/h`;
 
   function render() {
     $('min-out').textContent = kmh(min());
@@ -349,7 +353,7 @@ import Base from '../../layouts/Base.astro';
       : `No daytime hour (${DAY_START}:00–${DAY_END + 1}:00) reaches ${kmh(min())} of tailwind in the next three days.`;
   }
 
-  function el(name, attrs, parent) {
+  function el(name: string, attrs: Record<string, string | number>, parent: Element) {
     const node = document.createElementNS(SVG, name);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
     parent.append(node);
@@ -360,7 +364,7 @@ import Base from '../../layouts/Base.astro';
   let W = 640;
   const H = 260;
   const M = { top: 12, right: 8, bottom: 30, left: 34 };
-  let geo = null;
+  let geo: { slot: number; x: (i: number) => number } | null = null;
 
   function drawChart() {
     const svg = $('chart');
@@ -383,8 +387,8 @@ import Base from '../../layouts/Base.astro';
     const pw = W - M.left - M.right;
     const ph = H - M.top - M.bottom;
     const slot = pw / rows.length;
-    const x = (i) => M.left + i * slot;
-    const y = (v) => M.top + ((y1 - v) / (y1 - y0)) * ph;
+    const x = (i: number) => M.left + i * slot;
+    const y = (v: number) => M.top + ((y1 - v) / (y1 - y0)) * ph;
     geo = { slot, x };
 
     // Night columns first, so everything else sits on top.
@@ -428,7 +432,7 @@ import Base from '../../layouts/Base.astro';
     if (active >= 0 && active < rows.length) showTip(active);
   }
 
-  function showTip(i) {
+  function showTip(i: number) {
     const r = rows[i];
     const svg = $('chart');
     const box = svg.getBoundingClientRect();
@@ -444,13 +448,13 @@ import Base from '../../layouts/Base.astro';
       document.createElement('br'),
       `wind ${kmh(r.speed)} from ${compass(r.from)} · gusts ${kmh(r.gust)}`,
     );
-    const cx = (geo.x(i) + geo.slot / 2) * scale;
+    const cx = (geo!.x(i) + geo!.slot / 2) * scale;
     tip.style.left = `${Math.min(Math.max(cx, 110), box.width - 110)}px`;
     tip.style.top = `${M.top * scale + 4}px`;
     tip.hidden = false;
   }
 
-  function pick(i) {
+  function pick(i: number) {
     active = i;
     drawChart();
   }
