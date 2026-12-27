@@ -44,7 +44,8 @@ rebalancing with its tax cost), a Monte Carlo pension projection in today's
 euros, insurance cover, succession and gifts, and behavioural risks. It ends in
 one ranked list of actions, each with the amount it is ranked on and who does it
 when; the summary shows the first three from the same list, so the front and the
-back can't disagree. A yearly review then measures each year against the plan
+back can't disagree, and a one-page action sheet puts them on paper to tick off.
+A yearly review then measures each year against the plan
 that was frozen for it.
 
 Every Belgian tax constant lives in a YAML file with its source and the date it

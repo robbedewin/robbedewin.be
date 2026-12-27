@@ -14,19 +14,19 @@ coach that plans the season from my availability and goals, adapts when life
 gets in the way, and can tell me *why* each session is there, down to the
 study behind the rule.
 
-The coach and its dashboard are private, because they run on my own training
+The coach and its dashboard are private, because they run on personal training
 data. This page describes how they are built.
 
 ## Rules first, AI second
 
-The planner is deterministic **Python** (standard library plus two small
-calendar packages). It decides volume, structure and progression from two
+The planner is deterministic **Python** (standard library plus a few small
+packages for calendars and GPX files). It decides volume, structure and progression from two
 plain-text files: an athlete profile (availability per weekday, weekly hours,
 events ranked A/B/C) and a rule book.
 
-The rule book holds 35 rules, from intensity distribution to taper length.
+The rule book holds 54 rules, from intensity distribution to taper length.
 **Every rule cites its evidence**, verified on PubMed by PMID and DOI, and is
-graded by strength: 4 rules rest on grade A evidence, 12 on B and 19 on C. A
+graded by strength: 4 rules rest on grade A evidence, 17 on B and 33 on C. A
 language model helps with the fuzzy parts, such as talking through a change
 or reviewing new papers, but code enforces the limits afterwards. A rule only
 changes through a documented research step.

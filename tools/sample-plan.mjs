@@ -24,6 +24,10 @@ if (!html.includes('Jan &amp; An Voorbeeld')) {
   throw new Error(`${src} is not the voorbeeld plan`);
 }
 
+// The savings comparison names the account that pays best today. A public
+// example should not point at one bank's product, so it gets a neutral name.
+html = html.replace(/MeDirect (Essential Epargne|Dynamic Sparen)/g, 'Spaarrekening A'); // leak-guard:allow
+
 const banner = `
 <style>
   .sample-banner { margin: 0 0 16px; padding: 10px 16px; background: #fff4d6;

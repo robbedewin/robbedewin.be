@@ -41,7 +41,7 @@ The site is **Astro** with plain CSS and vanilla JavaScript, deployed to
 **Cloudflare Pages**. Recipes are not pages: they live in a **D1** (SQLite)
 database and every recipe URL is one template that draws its recipe in the
 browser, so adding a recipe never needs a deploy. The schema grew through
-twelve small migrations, from the week plan to households, the shared
+some thirty-five small migrations, from the week plan to households, the shared
 library, photos and store layouts.
 
 **Offline first.** A service worker, generated at build time from a template,

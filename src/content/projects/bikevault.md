@@ -18,6 +18,11 @@ local-first: **plain Markdown with YAML frontmatter** as the data model, no
 database engine, no proprietary format, no server. The notes are readable and
 editable with any text editor, and they diff cleanly in Git.
 
+Since November 2026 the garage lives on in a private web app: the same model in a
+Cloudflare D1 (SQLite) database, edited from a phone in the garage, with rides
+synced on a schedule and a regular backup to files. This page describes the
+Markdown version it grew out of.
+
 ## The data model
 
 Every note carries a `type:` and a fixed set of properties. The distinction that
