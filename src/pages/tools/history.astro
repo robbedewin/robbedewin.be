@@ -67,8 +67,8 @@ const last = data.years[data.years.length - 1];
       </p>
       <p>
         A rolling return is the average yearly real return over the holding
-        period that ends in a given year. A drawdown is how far the inflation-
-        adjusted value sits below its previous peak.
+        period that ends in a given year. A drawdown is how far the
+        inflation-adjusted value sits below its previous peak.
       </p>
     </div>
   </section>
@@ -86,7 +86,7 @@ const last = data.years[data.years.length - 1];
   type Options = { log: boolean; fmt: (v: number) => string };
   const years = data.years;
   const pct = (x: number, d = 1) => `${x >= 0 ? '' : '−'}${Math.abs(x * 100).toFixed(d)}%`;
-  const num = new Intl.NumberFormat('nl-BE', { maximumFractionDigits: 2 });
+  const num = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 2 });
 
   // Value of 1 invested at the start of the first year, after each year.
   function growth(r: number[]) {
@@ -178,7 +178,7 @@ const last = data.years[data.years.length - 1];
       series = keys.map((k) => ({ key: k, xs: startYears, ys: growth(data[k]) }));
       opts = { log: true, fmt: (v) => `€${num.format(v)}` };
       caption = `Value of €1 invested at the start of ${years[0]}, in today's money (log scale).`;
-      const money = (v: number) => `€${v >= 100 ? Math.round(v).toLocaleString('nl-BE') : v.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const money = (v: number) => `€${v >= 100 ? Math.round(v).toLocaleString('en-IE') : v.toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       for (const s of series) summary.push(`${money(s.ys[s.ys.length - 1]!)} in ${NAMES[s.key]}`);
       const list = summary.length > 1 ? `${summary.slice(0, -1).join(', ')} and ${summary[summary.length - 1]}` : summary[0];
       summary = summary.length ? `By the end of ${years[years.length - 1]}, €1 had grown to ${list}, after inflation.` : '';

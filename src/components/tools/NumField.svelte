@@ -95,7 +95,9 @@
     align-items: center;
   }
   .lab { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  label { font-family: var(--font-mono); font-size: 13px; color: var(--fg-muted); }
+  /* Long labels carry a soft hyphen (\\00ad) in their text, so they break instead
+     of sliding under the input on a phone. */
+  label { min-width: 0; font-family: var(--font-mono); font-size: 13px; color: var(--fg-muted); }
   .field__input { min-height: 40px; }
   .field__input input { padding: 8px 0; text-align: right; font-variant-numeric: tabular-nums; }
   .field__input:has(input[aria-invalid='true']) { border-color: var(--warm); }

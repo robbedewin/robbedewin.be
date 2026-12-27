@@ -66,6 +66,7 @@ export const t = {
     creditInfo: 'Wat u terugkrijgt op uw stortingen. Het model belegt dat bedrag mee in het vrije vermogen.',
   },
   table: {
+    note: 'vermogen op het einde van dat levensjaar',
     age: 'Leeftijd',
     saved: 'Gespaard',
     spending: 'Uitgaven',
@@ -124,7 +125,7 @@ export const t = {
     pensionSavingsReturnInfo: 'Per jaar, na de kosten van het fonds of de verzekering. Die kosten liggen doorgaans hoger dan bij een indexfonds.',
     spending: 'Uitgaven per maand',
     spendingInfo: 'Wat u na het pensioen per maand wilt uitgeven, in euro van vandaag, alles inbegrepen.',
-    gainsRate: 'Meerwaardebelasting',
+    gainsRate: 'Meerwaarde\u00adbelasting',
     gainsExemption: 'Vrijstelling per jaar',
     gainsInfo: 'Sinds 2026 betaalt u belasting op gerealiseerde meerwaarden boven een jaarlijkse vrijstelling. Het model gaat ervan uit dat uw huidige beleggingen nog geen winst dragen.',
     tob: 'Beurstaks',

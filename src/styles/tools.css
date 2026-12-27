@@ -20,7 +20,7 @@
 
 .calc .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
   background: var(--line);
@@ -28,6 +28,9 @@
   border-radius: 6px;
   overflow: hidden;
 }
+/* Four tiles: always full rows, never three and a gap. */
+@media (min-width: 1500px) { .calc .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .calc .tiles { grid-template-columns: minmax(0, 1fr); } }
 .calc .tiles > div { background: var(--panel); padding: 20px 24px; }
 .calc .tiles dt { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); }
 .calc .tiles dd {

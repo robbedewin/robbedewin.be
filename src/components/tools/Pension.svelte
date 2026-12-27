@@ -203,7 +203,10 @@
   const reset = () => { s = { ...DEFAULTS }; };
 
   const TABS = ['vermogen', 'opbouw', 'inkomen', 'belasting', 'tabel'] as const;
+  // A row covers one year of life: its flows happen at that age, its balances
+  // stand at the end of it, which is the next birthday (as in the tiles).
   const ages = $derived(rows.map((r) => r.age));
+  const balanceAges = $derived(ages.map((a) => a + 1));
   const unitNote = $derived(s.reeel ? t.tiles.real : t.tiles.nominal);
   const retireMarker = $derived(retireAge > age ? { year: retireAge, label: t.chart.retire } : null);
   const verified = Object.values(C.last_verified).sort();
@@ -252,7 +255,7 @@
       <div id="tabpanel" role="tabpanel" aria-labelledby="tab-{tab}">
         {#if tab === 'vermogen'}
           <LineChart
-            years={ages}
+            years={balanceAges}
             series={[{ label: t.chart.expected, values: rows.map((r) => r.total), tone: 'a' }]}
             band={band ? { label: t.chart.band, lo: rows.map((r) => r.p10), hi: rows.map((r) => r.p90) } : null}
             label={t.chart.vermogenLabel}
@@ -264,7 +267,7 @@
           />
         {:else if tab === 'opbouw'}
           <LineChart
-            years={ages}
+            years={balanceAges}
             series={[
               { label: t.chart.portfolio, values: rows.map((r) => r.portfolio), tone: 'a' },
               { label: t.chart.pillar2, values: rows.map((r) => r.pillar2), tone: 'b' },
@@ -333,7 +336,7 @@
             </table>
           </div>
         {/if}
-        <p class="unit">{unitNote}</p>
+        <p class="unit">{unitNote}{tab === 'tabel' ? `; ${t.table.note}` : ''}</p>
       </div>
     </section>
 
