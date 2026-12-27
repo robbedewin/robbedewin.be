@@ -7,6 +7,9 @@ Built with [Astro](https://astro.build). Deployed to Cloudflare Pages.
 
 ## Develop
 
+Needs Node 22.23.4 or newer (Astro 7). `.node-version` pins the one used here;
+Cloudflare Pages reads it too.
+
 ```bash
 npm install
 npm run dev      # http://localhost:4321
