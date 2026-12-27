@@ -1,0 +1,12 @@
+{
+  // Cloudflare builds and deploys every push to main (Workers Builds). Without
+  // this file wrangler tries to set the project up for Astro on each deploy
+  // ("astro add cloudflare"). The site is static files only: upload dist/.
+  "name": "robbedewin-be",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // Serves dist/404.html, with status 404, for an unknown address.
+    "not_found_handling": "404-page"
+  }
+}

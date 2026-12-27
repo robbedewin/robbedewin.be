@@ -3,12 +3,13 @@
 Personal website — about, projects, CV, and a few calculators under `/tools`.
 Static pages; the tools run in the browser and send nothing to a server.
 
-Built with [Astro](https://astro.build). Deployed to Cloudflare Pages.
+Built with [Astro](https://astro.build). A push to `main` deploys: Cloudflare
+(Workers Builds) builds it and uploads `dist/` as `wrangler.jsonc` says.
 
 ## Develop
 
 Needs Node 22.23.4 or newer (Astro 7). `.node-version` pins the one used here;
-Cloudflare Pages reads it too.
+Cloudflare reads it too.
 
 ```bash
 npm install
